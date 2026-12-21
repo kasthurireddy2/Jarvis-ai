@@ -113,3 +113,10 @@ def test_phone_action_allowlist():
     assert parse_phone_action("set alarm 7:30 am")["hour"] == 7
     assert parse_phone_action("click Send")["risk"] == "confirm"
     assert parse_phone_action("install this apk silently") is None
+
+
+def test_bounded_phone_plan():
+    from app.phone import parse_phone_plan
+    plan = parse_phone_plan("open YouTube and click Search then scroll down")
+    assert [x["type"] for x in plan] == ["open_app", "pilot_click", "pilot_scroll"]
+    assert parse_phone_plan("open YouTube and install something") is None

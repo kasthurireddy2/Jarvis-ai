@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from .agent import JARVIS_NAME, chat, describe_image
 from .linkedin_tool import delete_linkedin_post, post_to_linkedin, post_to_linkedin_with_image
 from .memory import load_memory
-from .phone import parse_phone_action, phone_reply
+from .phone import parse_phone_action, parse_phone_plan, phone_reply
 from .security import action_log, rate_limiter, redact_secrets
 from .tools import TOOL_RISK, TOOLS
 
@@ -138,6 +138,11 @@ def _do_chat(request: Request, payload: dict, persona: str):
     message, history, approved, err = _chat_payload(payload)
     if err:
         return err
+    phone_plan = parse_phone_plan(message)
+    if phone_plan:
+        action_log.add("phone.plan", status="sent_to_app", risk="confirm")
+        return {"reply": f"Pilot plan ready: {len(phone_plan)} bounded steps. Risky steps will ask first, and Stop Pilot works anytime.",
+                "persona": persona, "phone_plan": phone_plan}
     phone_action = parse_phone_action(message)
     if phone_action:
         action_log.add(f"phone.{phone_action['type']}", status="sent_to_app",

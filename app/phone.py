@@ -125,3 +125,25 @@ def phone_reply(action: dict) -> str:
         "pilot_stop": "Pilot stopped.",
     }
     return labels.get(kind, "Phone command sent.")
+
+
+def parse_phone_plan(message: str) -> list[dict] | None:
+    """Parse an explicit bounded sequence into allowlisted phone actions.
+
+    Examples: "open YouTube and click Search", "open WhatsApp then scroll down".
+    This is intentionally deterministic.  The model does not emit arbitrary
+    Android actions; every step must pass parse_phone_action's allowlist.
+    """
+    text = re.sub(r"\s+", " ", (message or "").strip())
+    if not re.search(r"\b(and then|then|and)\b", text, re.I):
+        return None
+    parts = re.split(r"\s+(?:and then|then|and)\s+", text, flags=re.I)
+    if len(parts) < 2 or len(parts) > 5:
+        return None
+    steps = []
+    for part in parts:
+        action = parse_phone_action(part.strip())
+        if not action:
+            return None
+        steps.append(action)
+    return steps
