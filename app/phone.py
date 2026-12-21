@@ -15,7 +15,7 @@ PHONE_ACTIONS = {
     "whatsapp_draft", "share_text", "set_alarm", "set_timer",
     "flashlight", "volume", "brightness", "calendar_insert",
     "read_screen", "pilot_click", "pilot_type", "pilot_scroll",
-    "pilot_global", "pilot_stop",
+    "pilot_global", "pilot_stop", "show_overlay", "hide_overlay", "teach_mode", "screen_capture",
 }
 RISKY_ACTIONS = {"dial", "sms_draft", "whatsapp_draft", "calendar_insert",
                  "pilot_click", "pilot_type"}
@@ -96,6 +96,17 @@ def parse_phone_action(message: str) -> dict | None:
         return _action("pilot_global", action="back")
     if low in {"go home", "pilot home"}:
         return _action("pilot_global", action="home")
+    if low in {"teach mode on", "start teach mode"}:
+        return _action("teach_mode", enabled=True)
+    if low in {"teach mode off", "stop teach mode"}:
+        return _action("teach_mode", enabled=False)
+    if low in {"capture screen", "screen capture", "take screenshot"}:
+        return _action("screen_capture")
+    m = re.match(r"^(?:highlight|annotate|show overlay)\s+(.+)$", text, re.I)
+    if m:
+        return _action("show_overlay", text=m.group(1))
+    if low in {"hide overlay", "clear overlay"}:
+        return _action("hide_overlay")
     if low in {"recent apps", "show recents", "pilot recents"}:
         return _action("pilot_global", action="recents")
     return None
@@ -123,6 +134,10 @@ def phone_reply(action: dict) -> str:
         "pilot_scroll": "Scrolling on your phone.",
         "pilot_global": "Phone navigation command sent.",
         "pilot_stop": "Pilot stopped.",
+        "show_overlay": "Showing Pilot overlay annotation.",
+        "hide_overlay": "Overlay hidden.",
+        "teach_mode": "Teach mode command sent.",
+        "screen_capture": "Screen capture command sent. Android permission is required.",
     }
     return labels.get(kind, "Phone command sent.")
 

@@ -48,7 +48,7 @@ drafts. Optional Accessibility (**Jarvis Pilot**, enabled by the user in Android
 Settings) can read redacted screen text, click by visible text, type into a focused
 field, scroll, and use back/home/recents. Risky actions ask first; Stop Pilot is
 available in UI and by saying/typing “stop pilot”. Pilot refuses banking/password
-screens and never types passwords, OTPs, PINs, or codes. It does not silently send
+screens and never types passwords, OTPs, PINs, or codes. Overlay highlight/annotation, teach mode, foreground Pilot session with notification stop and 15 minute limit, interrupt-and-speak, and MediaProjection screen-capture permission route are included. Screen capture frames are in memory only and not stored by default. It does not silently send
 SMS/WhatsApp, call, install apps, pay, or bypass Android security.
 
 ## LinkedIn posting
