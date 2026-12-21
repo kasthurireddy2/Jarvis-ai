@@ -20,3 +20,9 @@ services:
         sync: false
       - key: JARVIS_POST_SECRET
         sync: false
+      - key: JARVIS_APP_TOKEN
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: NVIDIA_API_KEY
+        sync: false

@@ -13,6 +13,7 @@ import json
 import os
 import urllib.request
 import urllib.error
+import re
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
 MEMORY_FILE = os.path.join(DATA_DIR, "memory.json")
@@ -25,6 +26,20 @@ MEMORIES_KEY = "jarvis_memories"
 def redis_enabled() -> bool:
     """True when Upstash Redis credentials are configured."""
     return bool(REDIS_URL and REDIS_TOKEN)
+
+
+def _normalise_fact(fact: str) -> str:
+    return re.sub(r"\s+", " ", str(fact or "")).strip()[:500]
+
+
+def _dedupe(items) -> list:
+    seen, out = set(), []
+    for item in items or []:
+        value = _normalise_fact(item)
+        key = value.lower()
+        if value and key not in seen:
+            seen.add(key); out.append(value)
+    return out
 
 
 def _redis_cmd(command: list):
@@ -62,7 +77,7 @@ def save_memory(fact: str) -> str:
 def get_all_memories() -> list:
     """Fetches all stored memories from cloud storage (Redis)."""
     if redis_enabled():
-        return _redis_cmd(["LRANGE", MEMORIES_KEY, 0, -1]) or []
+        return _dedupe(_redis_cmd(["LRANGE", MEMORIES_KEY, 0, -1]) or [])
     return load_memory()["facts"]
 
 
@@ -97,8 +112,8 @@ def _load_local() -> dict:
     try:
         data = json.load(open(MEMORY_FILE))
         return {
-            "facts": data.get("facts", []),
-            "preferences": data.get("preferences", []),
+            "facts": _dedupe(data.get("facts", [])),
+            "preferences": _dedupe(data.get("preferences", [])),
         }
     except Exception:
         return {"facts": [], "preferences": []}
@@ -125,20 +140,21 @@ def load_memory() -> dict:
 
 def remember_fact(fact: str) -> None:
     """Remember one durable fact, in Redis when configured, else locally."""
+    fact = _normalise_fact(fact)
     if not fact:
         return
     if redis_enabled():
         existing = get_all_memories()
-        if fact not in existing:
+        if fact.lower() not in {f.lower() for f in existing}:
             _redis_cmd(["RPUSH", MEMORIES_KEY, fact])
         # Also mirror locally, so a Redis outage never loses the fact.
         local = _load_local()
-        if fact not in local["facts"]:
+        if fact.lower() not in {f.lower() for f in local["facts"]}:
             local["facts"].append(fact)
             _save_local(local)
         return
     local = _load_local()
-    if fact not in local["facts"]:
+    if fact.lower() not in {f.lower() for f in local["facts"]}:
         local["facts"].append(fact)
         _save_local(local)
 
@@ -150,4 +166,30 @@ def memory_text() -> str:
         lines.append("Facts about the user:\n- " + "\n- ".join(memory["facts"]))
     if memory["preferences"]:
         lines.append("Preferences:\n- " + "\n- ".join(memory["preferences"]))
+    return "\n".join(lines) or "No long-term memory yet."
+
+
+def relevant_memory_text(query: str = "", limit: int = 12) -> str:
+    """Select a small, relevant memory slice for one model call.
+
+    Identity/preference facts are always useful.  Other facts are ranked by
+    simple word overlap with the current message/history, then recency.  This
+    keeps prompts bounded instead of sending every stored fact every time.
+    """
+    memory = load_memory()
+    facts = _dedupe(memory.get("facts", []))
+    prefs = _dedupe(memory.get("preferences", []))[:5]
+    words = {w for w in re.findall(r"[a-z0-9]{3,}", (query or "").lower())}
+    def score(index_fact):
+        index, fact = index_fact
+        fact_words = set(re.findall(r"[a-z0-9]{3,}", fact.lower()))
+        identity = 3 if re.search(r"\b(name|live|city|work|job|prefer|favourite|favorite)\b", fact.lower()) else 0
+        return (len(words & fact_words) * 4 + identity, index)
+    ranked = [fact for _, fact in sorted(enumerate(facts), key=score, reverse=True)]
+    selected = ranked[:max(1, min(limit, 20))]
+    lines = []
+    if selected:
+        lines.append("Relevant facts about the user:\n- " + "\n- ".join(selected))
+    if prefs:
+        lines.append("Preferences:\n- " + "\n- ".join(prefs))
     return "\n".join(lines) or "No long-term memory yet."

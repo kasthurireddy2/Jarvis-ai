@@ -1,497 +1,74 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050b14">
-<title>JARVIS — Iron Man AI</title>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b14"><title>JARVIS · Ultron Mode</title>
 <style>
-:root{
-  --cyan:#38bdf8; --cyan2:#22d3ee; --gold:#f5c542; --gold-dim:#b98a1d;
-  --bg:#050b14; --panel:rgba(13,27,46,.72); --panel2:rgba(8,18,32,.85);
-  --line:rgba(56,189,248,.35); --line-dim:rgba(56,189,248,.16);
-  --text:#e6f3fb; --muted:#8fb3c9; --user:#0e7490; --danger:#f87171;
-}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0}
-body{
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  background:var(--bg); color:var(--text); min-height:100vh;
-  background-image:
-    linear-gradient(rgba(56,189,248,.05) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(56,189,248,.05) 1px,transparent 1px),
-    radial-gradient(ellipse 80% 50% at 50% -10%,rgba(56,189,248,.22),transparent 60%),
-    radial-gradient(ellipse 60% 40% at 50% 110%,rgba(245,197,66,.10),transparent 60%);
-  background-size:44px 44px,44px 44px,100% 100%,100% 100%;
-}
-.scanlines{position:fixed;inset:0;pointer-events:none;z-index:0;
-  background:repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 1px,transparent 1px 3px);}
-.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:14px 14px 24px}
-
-/* Header */
-header{display:flex;align-items:center;gap:14px;padding:6px 2px 14px}
-.reactor{position:relative;width:74px;height:74px;flex:0 0 74px}
-.reactor .ring{position:absolute;inset:0;border-radius:50%;
-  border:3px solid var(--cyan); box-shadow:0 0 18px rgba(56,189,248,.8),inset 0 0 14px rgba(56,189,248,.6);
-  animation:spin 14s linear infinite}
-.reactor .ring::before,.reactor .ring::after{content:"";position:absolute;border-radius:50%;border:1px dashed rgba(56,189,248,.7)}
-.reactor .ring::before{inset:7px}
-.reactor .ring::after{inset:14px;border-style:solid;border-color:rgba(245,197,66,.55)}
-.reactor .core{position:absolute;inset:22px;border-radius:50%;background:radial-gradient(circle,#eafaff 0%,#7dd3fc 35%,#0284c7 70%,#0c4a6e 100%);
-  box-shadow:0 0 24px rgba(56,189,248,.9); animation:pulse 2.4s ease-in-out infinite}
-.reactor.busy .core{animation:pulse .7s ease-in-out infinite}
-.reactor.busy .ring{animation-duration:3s}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.14);opacity:.85}}
-.title h1{margin:0;font-size:26px;letter-spacing:.35em;color:#fff;
-  text-shadow:0 0 18px rgba(56,189,248,.8)}
-.title h1 span{color:var(--gold);text-shadow:0 0 18px rgba(245,197,66,.8)}
-.title p{margin:3px 0 0;color:var(--muted);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
-.pills{margin-left:auto;text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;letter-spacing:.08em;
-  border:1px solid var(--line);background:var(--panel);color:var(--cyan2)}
-.pill.gold{border-color:rgba(245,197,66,.45);color:var(--gold)}
-.pill.off{border-color:rgba(248,113,113,.5);color:var(--danger)}
-#clock{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-
-/* Waveform */
-.wave{display:none;align-items:flex-end;gap:3px;height:26px;margin:0 0 12px}
-.wave.on{display:flex}
-.wave i{width:4px;background:linear-gradient(180deg,var(--cyan2),var(--cyan));border-radius:2px;
-  box-shadow:0 0 8px rgba(56,189,248,.7);animation:bar .8s ease-in-out infinite}
-.wave i:nth-child(1){height:30%;animation-delay:0s}.wave i:nth-child(2){height:70%;animation-delay:.1s}
-.wave i:nth-child(3){height:100%;animation-delay:.2s}.wave i:nth-child(4){height:55%;animation-delay:.3s}
-.wave i:nth-child(5){height:85%;animation-delay:.15s}.wave i:nth-child(6){height:40%;animation-delay:.25s}
-.wave i:nth-child(7){height:65%;animation-delay:.05s}
-@keyframes bar{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
-.wave-label{font-size:11px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin-left:8px}
-
-/* Chat */
-#log{display:flex;flex-direction:column;gap:10px;min-height:280px;max-height:52vh;overflow-y:auto;
-  padding:14px;border:1px solid var(--line-dim);border-radius:16px;background:var(--panel);
-  backdrop-filter:blur(6px);scrollbar-width:thin}
-.msg{max-width:86%;padding:10px 13px;border-radius:14px;line-height:1.5;font-size:15px;white-space:pre-wrap;word-wrap:break-word}
-.msg .who{display:block;font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.75;margin-bottom:3px}
-.msg .time{display:block;font-size:10px;opacity:.5;margin-top:4px;text-align:right}
-.msg.jarvis{align-self:flex-start;background:linear-gradient(135deg,rgba(56,189,248,.16),rgba(34,211,238,.06));
-  border:1px solid var(--line-dim);border-left:3px solid var(--cyan)}
-.msg.user{align-self:flex-end;background:linear-gradient(135deg,rgba(245,197,66,.20),rgba(245,197,66,.06));
-  border:1px solid rgba(245,197,66,.35);border-right:3px solid var(--gold)}
-.msg.typing{color:var(--muted);font-style:italic}
-.msg.typing .dots::after{content:"…";animation:pulse 1s infinite}
-
-/* Chips */
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.chip{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);
-  color:var(--text);font-size:13px;cursor:pointer}
-.chip:hover{border-color:var(--cyan);box-shadow:0 0 12px rgba(56,189,248,.35)}
-.chip:active{transform:scale(.97)}
-
-/* Composer */
-.composer{display:flex;gap:8px;align-items:center;margin-top:4px}
-.composer input{flex:1;min-width:0;padding:13px 14px;border-radius:12px;border:1px solid var(--line);
-  background:var(--panel2);color:#fff;font-size:15px;outline:none}
-.composer input:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(56,189,248,.25)}
-.btn{padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:#0284c7;color:#fff;
-  font-size:15px;cursor:pointer}
-.btn:hover{box-shadow:0 0 14px rgba(56,189,248,.5)}
-.btn.gold{background:transparent;color:var(--gold);border-color:rgba(245,197,66,.5)}
-.btn.mic{font-size:20px;padding:10px 15px;border-radius:50%}
-.btn.mic.listening{background:#dc2626;border-color:#fca5a5;animation:pulse 1s infinite}
-.btn:disabled{opacity:.5;cursor:default}
-
-/* Toggles + vision */
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-.toggle{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);cursor:pointer}
-.toggle input{accent-color:var(--cyan);width:17px;height:17px}
-.vision{border:1px solid var(--line-dim);border-radius:14px;padding:12px;background:var(--panel);margin-top:12px}
-.vision h2{margin:0 0 8px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan2)}
-.vision p{margin:0 0 10px;font-size:13px;color:var(--muted)}
-.vision .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.vision input[type=file]{color:var(--muted);font-size:13px;max-width:100%}
-#preview{display:none;max-width:180px;max-height:140px;border-radius:10px;border:1px solid var(--line);margin-top:10px}
-#preview.show{display:block}
-.note{font-size:12px;color:var(--muted);margin-top:8px}
-#voiceStatus{font-size:13px;color:var(--cyan2);margin-top:6px;min-height:18px}
-#voiceStatus.err{color:var(--danger)}
-.voice-lang{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
-.voice-lang select{padding:8px 10px;border-radius:10px;border:1px solid var(--line);
-  background:var(--panel2);color:var(--text);font-size:13px;outline:none}
-
-/* Memory + tools */
-section.panel{border:1px solid var(--line-dim);border-radius:14px;padding:12px;background:var(--panel);margin-top:12px}
-section.panel h2{margin:0 0 8px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
-section.panel ul{margin:0;padding-left:18px;color:var(--text);font-size:14px}
-section.panel li{margin:3px 0}
-.tools-row{display:flex;flex-wrap:wrap;gap:6px}
-.tool-tag{padding:5px 10px;border-radius:999px;background:rgba(56,189,248,.12);border:1px solid var(--line-dim);
-  font-size:12px;color:var(--cyan2);cursor:pointer;font-family:inherit}
-.tool-tag:hover{border-color:var(--cyan);box-shadow:0 0 10px rgba(56,189,248,.35)}
-.tool-tag:active{transform:scale(.97)}
-.empty{color:var(--muted);font-size:13px}
-footer{margin-top:16px;text-align:center;font-size:11px;color:var(--muted);letter-spacing:.12em}
-@media (max-width:520px){ .title h1{font-size:21px} .reactor{width:60px;height:60px;flex-basis:60px} .reactor .core{inset:18px} .msg{max-width:92%} }
-</style>
-</head>
-<body>
-<div class="scanlines"></div>
-<div class="wrap">
-
-<header>
-  <div class="reactor" id="reactor" aria-hidden="true"><div class="ring"></div><div class="core"></div></div>
-  <div class="title">
-    <h1>JAR<span>VIS</span></h1>
-    <p>Just A Rather Very Intelligent System</p>
-  </div>
-  <div class="pills">
-    <span class="pill" id="statusPill">● Connecting…</span>
-    <span class="pill gold">Gemini · gemini-3.8-flash</span>
-    <span id="clock">--:--</span>
-  </div>
-</header>
-
-<div class="wave" id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="wave-label" id="waveLabel">Listening</span></div>
-
-<div id="log" aria-live="polite"></div>
-
-<div class="chips" id="chips"></div>
-
-<div class="composer">
-  <input id="msg" placeholder="Talk to Jarvis…" autocomplete="off" enterkeyhint="send">
-  <button class="btn mic" id="micBtn" title="Voice input" aria-label="Voice input">🎤</button>
-  <button class="btn" id="sendBtn">Send</button>
-</div>
-<div class="note" id="micNote">Voice input uses your browser's speech recognition. It is not available in the Android WebView app — use text there.</div>
-<div id="voiceStatus" aria-live="polite"></div>
-
-<div class="row">
-  <label class="voice-lang">Voice language
-    <select id="voiceLang">
-      <option value="en-IN" selected>English (India)</option>
-      <option value="en-US">English (US)</option>
-      <option value="hi-IN">Hindi</option>
-    </select>
-  </label>
-  <label class="toggle"><input type="checkbox" id="speakToggle" checked> Speak replies aloud</label>
-  <button class="btn gold" id="stopSpeakBtn" type="button">Stop speaking</button>
-</div>
-
-<div class="vision">
-  <h2>👁️ Vision — See an image</h2>
-  <p>Upload a photo or screenshot and Jarvis will describe it.</p>
-  <div class="controls">
-    <input type="file" id="img" accept="image/*">
-    <button class="btn" id="visionBtn">Describe image</button>
-  </div>
-  <img id="preview" alt="Image preview">
-</div>
-
-<section class="panel">
-  <h2>🧠 Memory</h2>
-  <div id="memoryBox"><p class="empty">Loading memory…</p></div>
-</section>
-
-<section class="panel">
-  <h2>🛠️ Tools</h2>
-  <div class="tools-row" id="toolsRow"><span class="empty">Loading tools…</span></div>
-</section>
-
-<footer>STARK INDUSTRIES · JARVIS v1 · POWERED BY GEMINI · <a href="https://www.netlify.com">This site is powered by Netlify</a></footer>
-</div>
-
+:root{--accent:#38bdf8;--accent2:#22d3ee;--gold:#f5c542;--bg:#050b14;--panel:rgba(13,27,46,.78);--panel2:rgba(8,18,32,.9);--line:rgba(56,189,248,.35);--line2:rgba(56,189,248,.16);--text:#e6f3fb;--muted:#9db8ca;--danger:#f87171}
+body.ultron{--accent:#ef4444;--accent2:#f97316;--gold:#fca5a5;--bg:#0b0507;--panel:rgba(42,12,16,.78);--panel2:rgba(28,7,10,.92);--line:rgba(239,68,68,.45);--line2:rgba(239,68,68,.2);--text:#fff1f2;--muted:#d6a7ad}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;background-image:linear-gradient(color-mix(in srgb,var(--accent) 7%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--accent) 7%,transparent) 1px,transparent 1px),radial-gradient(ellipse 85% 52% at 50% -10%,color-mix(in srgb,var(--accent) 28%,transparent),transparent 62%);background-size:42px 42px,42px 42px,100% 100%;transition:background .3s}
+.wrap{max-width:780px;margin:auto;padding:14px 14px 28px}header{display:flex;align-items:center;gap:14px;padding:4px 2px 12px}
+.orb{position:relative;width:82px;height:82px;flex:0 0 82px;border:0;background:none;cursor:pointer;padding:0}.orb .ring,.orb .ring2,.orb .core{position:absolute;border-radius:50%}.orb .ring{inset:0;border:3px solid var(--accent);box-shadow:0 0 22px var(--accent),inset 0 0 18px color-mix(in srgb,var(--accent) 65%,transparent);animation:spin 14s linear infinite}.orb .ring2{inset:10px;border:2px dashed var(--accent2);animation:spinr 9s linear infinite}.orb .core{inset:24px;background:radial-gradient(circle at 38% 35%,#fff 0,#bae6fd 18%,var(--accent) 48%,#111827 100%);box-shadow:0 0 28px var(--accent);animation:pulse 2.4s ease-in-out infinite}body.ultron .orb .core{background:radial-gradient(circle at 38% 35%,#fff 0,#fecaca 16%,#ef4444 45%,#450a0a 100%)}
+.orb.listening .core{animation:pulse .55s ease-in-out infinite}.orb.thinking .ring{animation-duration:2.2s}.orb.speaking .core{animation:pulse .8s ease-in-out infinite}.orb.error .core{background:radial-gradient(circle,#fff,#fca5a5,#991b1b)}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes spinr{to{transform:rotate(-360deg)}}@keyframes pulse{50%{transform:scale(1.13);opacity:.88}}
+.title h1{margin:0;font-size:25px;letter-spacing:.3em}.title h1 span{color:var(--gold)}.title p{margin:3px 0;color:var(--muted);font-size:11px;letter-spacing:.13em;text-transform:uppercase}.pills{margin-left:auto;display:flex;flex-direction:column;gap:6px;align-items:flex-end}.pill{padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--accent2);font-size:11px}.pill.off{color:var(--danger)}#clock{font-size:12px;color:var(--muted)}
+.modebar{display:flex;gap:8px;margin:2px 0 12px}.modebar button{flex:1;padding:12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-weight:700;letter-spacing:.08em;cursor:pointer;min-height:48px}.modebar button.active{background:var(--accent);color:white;box-shadow:0 0 18px color-mix(in srgb,var(--accent) 60%,transparent)}
+.hero{display:none;text-align:center;padding:8px 0 14px}body.ultron .hero{display:block}.hero .bigorb{width:150px;height:150px;margin:auto}.hero .bigorb .core{inset:42px}.hero .bigorb .ring2{inset:18px}.hero h2{margin:10px 0 2px;letter-spacing:.28em}.hero p{margin:0;color:var(--muted)}
+#stateLine{text-align:center;color:var(--accent2);font-size:12px;letter-spacing:.16em;text-transform:uppercase;min-height:18px;margin:4px}
+#log{display:flex;flex-direction:column;gap:10px;min-height:260px;max-height:48vh;overflow:auto;padding:14px;border:1px solid var(--line2);border-radius:16px;background:var(--panel);backdrop-filter:blur(6px)}
+.msg{max-width:88%;padding:10px 13px;border-radius:14px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}.msg .who{display:block;font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.75;margin-bottom:3px}.msg.assistant{align-self:flex-start;border:1px solid var(--line2);border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent)}.msg.user{align-self:flex-end;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-right:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 13%,transparent)}.msg.typing{color:var(--muted);font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chip,.tool-tag{padding:10px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;min-height:44px}
+.composer{display:flex;gap:8px;align-items:center}.composer input{flex:1;min-width:0;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:white;font-size:16px}.btn{padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:var(--accent);color:white;font-size:15px;cursor:pointer;min-height:48px}.btn.secondary{background:transparent;color:var(--gold)}.btn.mic{width:58px;height:58px;border-radius:50%;font-size:23px;padding:0}.btn.mic.listening{background:#dc2626;animation:pulse .7s infinite}.btn:disabled{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.row label{font-size:13px;color:var(--muted)}select,input[type=password]{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}#voiceStatus{color:var(--accent2);font-size:13px;min-height:18px;margin-top:6px}#voiceStatus.err{color:var(--danger)}.note{font-size:12px;color:var(--muted)}
+details.panel{border:1px solid var(--line2);border-radius:14px;padding:12px;background:var(--panel);margin-top:12px}details.panel summary{cursor:pointer;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);min-height:32px}details.panel p,details.panel li{color:var(--text)}.empty{color:var(--muted)}#preview{display:none;max-width:190px;max-height:150px;border-radius:10px;margin-top:10px}#preview.show{display:block}.tools-row{display:flex;flex-wrap:wrap;gap:6px}footer{text-align:center;color:var(--muted);font-size:11px;margin-top:16px;letter-spacing:.1em}
+@media(max-width:520px){.title h1{font-size:20px}.orb{width:64px;height:64px;flex-basis:64px}.orb .core{inset:19px}.msg{max-width:94%}.pill.model{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="wrap">
+<header><button class="orb" id="orbBtn" aria-label="Tap to talk"><span class="ring"></span><span class="ring2"></span><span class="core"></span></button>
+<div class="title"><h1 id="appTitle">JAR<span>VIS</span></h1><p id="appSub">Just A Rather Very Intelligent System</p></div>
+<div class="pills"><span class="pill" id="statusPill">● Connecting…</span><span class="pill model" id="modelPill">Gemini</span><span id="clock"></span></div></header>
+<div class="modebar" role="tablist" aria-label="Assistant mode"><button id="classicBtn" type="button">JARVIS</button><button id="ultronBtn" type="button">ULTRON MODE</button></div>
+<section class="hero"><button class="orb bigorb" id="heroOrb" aria-label="Tap Ultron orb to talk"><span class="ring"></span><span class="ring2"></span><span class="core"></span></button><h2>ULTRON</h2><p>Tap the orb. Speak. I will answer.</p></section>
+<div id="stateLine">Ready</div><div id="log" aria-live="polite"></div><div class="chips" id="chips"></div>
+<div class="composer"><input id="msg" placeholder="Talk to Jarvis…" autocomplete="off" enterkeyhint="send" maxlength="4000"><button class="btn mic" id="micBtn" aria-label="Voice input">🎤</button><button class="btn" id="sendBtn">Send</button></div>
+<div id="voiceStatus" aria-live="polite"></div><div class="note" id="micNote">Tap mic and speak. Voice does not listen all the time.</div>
+<div class="row"><label>Voice language <select id="voiceLang"><option value="en-IN">English (India)</option><option value="te-IN">Telugu</option><option value="hi-IN">Hindi</option><option value="en-US">English (US)</option></select></label>
+<label><input type="checkbox" id="speakToggle" checked> Speak replies</label><button class="btn secondary" id="stopSpeakBtn" type="button">Stop voice</button><button class="btn secondary" id="retryBtn" type="button" disabled>Retry</button></div>
+<details class="panel"><summary>Vision · image</summary><p>Upload a photo or screenshot. Max 5 MB.</p><input type="file" id="img" accept="image/jpeg,image/png,image/webp,image/gif"><button class="btn" id="visionBtn" type="button">Describe image</button><img id="preview" alt="Image preview"></details>
+<details class="panel" id="memoryPanel"><summary>Memory · private</summary><p class="empty">Memory is not loaded until you tap Load.</p><button class="btn secondary" id="loadMemoryBtn" type="button">Load memory</button><div id="memoryBox"></div></details>
+<details class="panel" id="toolsPanel"><summary>Tools</summary><p class="empty">Tools are not loaded until you tap Load.</p><button class="btn secondary" id="loadToolsBtn" type="button">Load tools</button><div class="tools-row" id="toolsRow"></div></details>
+<details class="panel"><summary>Settings · app token</summary><p class="note">Phone app supplies its token automatically. In a browser, paste the Jarvis app token here once. It stays in this browser only.</p><input type="password" id="tokenInput" placeholder="Jarvis app token" autocomplete="off"><button class="btn secondary" id="saveTokenBtn" type="button">Save token</button><button class="btn secondary" id="clearTokenBtn" type="button">Clear</button><div class="note" id="tokenStatus"></div></details>
+<footer>JARVIS v2 · ULTRON MODE INSIDE JARVIS · POWERED BY GEMINI · <a href="https://www.netlify.com">This site is powered by Netlify</a></footer></div>
 <script>
 "use strict";
-var log=document.getElementById('log');
-var reactor=document.getElementById('reactor');
-var wave=document.getElementById('wave');
-var waveLabel=document.getElementById('waveLabel');
-var statusPill=document.getElementById('statusPill');
-
-function timeNow(){var d=new Date();return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});}
-function tickClock(){document.getElementById('clock').textContent=new Date().toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'});}
-tickClock(); setInterval(tickClock, 20000);
-
-function addMsg(who, text, cls){
-  var div=document.createElement('div');
-  div.className='msg '+cls;
-  var whoEl=document.createElement('span'); whoEl.className='who'; whoEl.textContent=who;
-  var body=document.createElement('span'); body.textContent=text;
-  var t=document.createElement('span'); t.className='time'; t.textContent=timeNow();
-  div.appendChild(whoEl); div.appendChild(body); div.appendChild(t);
-  log.appendChild(div); log.scrollTop=log.scrollHeight;
-  return div;
-}
-function setBusy(b, label){
-  reactor.classList.toggle('busy', !!b);
-  if(b){ wave.classList.add('on'); waveLabel.textContent=label||'Working'; }
-  else { wave.classList.remove('on'); }
-  document.getElementById('sendBtn').disabled=!!b;
-}
-addMsg('JARVIS','Good day, Sir. All systems operational. How may I assist you?','jarvis');
-
-/* Status */
-fetch('/health').then(function(r){return r.json();}).then(function(d){
-  statusPill.textContent='● Online · '+(d.model||'gemini-3.8-flash');
-  statusPill.classList.remove('off');
-}).catch(function(){
-  statusPill.textContent='● Offline — check connection';
-  statusPill.classList.add('off');
-});
-
-/* Speak — Android native TTS first (the app implements JarvisAndroid.speak),
-   otherwise the browser's speech synthesis. The Android WebView has no
-   speechSynthesis, which is why replies used to stay silent in the app. */
-function speak(t){
-  if(!t) return;
-  if(!document.getElementById('speakToggle').checked) return;
-  if(window.JarvisAndroid && typeof window.JarvisAndroid.speak==='function'){
-    try{ window.JarvisAndroid.speak(t); return; }catch(e){}
-  }
-  if(!('speechSynthesis' in window)) return;
-  try{ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(t)); }catch(e){}
-}
-document.getElementById('stopSpeakBtn').addEventListener('click', function(){
-  if(window.JarvisAndroid && typeof window.JarvisAndroid.stopSpeaking==='function'){
-    try{ window.JarvisAndroid.stopSpeaking(); return; }catch(e){}
-  }
-  if('speechSynthesis' in window){ try{speechSynthesis.cancel();}catch(e){} }
-});
-
-/* Chat */
-async function sendMessage(text){
-  var v=(text||'').trim(); if(!v) return;
-  addMsg('You', v, 'user');
-  var typing=addMsg('JARVIS','', 'jarvis typing');
-  typing.querySelector('span:nth-child(2)').innerHTML='<span class="dots">JARVIS is thinking</span>';
-  setBusy(true, 'Thinking');
-  try{
-    var r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:v})});
-    var d=await r.json();
-    typing.remove();
-    var reply=d.reply||d.error||'No reply, Sir.';
-    addMsg('JARVIS', reply, 'jarvis');
-    speak(d.reply||'');
-  }catch(e){
-    typing.remove();
-    addMsg('JARVIS','Sorry, Sir — I could not reach the server. Please try again.','jarvis');
-  }
-  setBusy(false);
-}
-document.getElementById('sendBtn').addEventListener('click', function(){
-  var m=document.getElementById('msg'); var v=m.value; m.value=''; sendMessage(v);
-});
-document.getElementById('msg').addEventListener('keydown', function(e){
-  if(e.key==='Enter'){ var v=this.value; this.value=''; sendMessage(v); }
-});
-
-/* Quick-action chips */
-var chips=[
-  "What time is it?",
-  "Weather in Bengaluru",
-  "Search the web for GTA 6 news",
-  "Remember my name is Kasthuri",
-  "Tell me a joke"
-];
-var chipsBox=document.getElementById('chips');
-chips.forEach(function(c){
-  var b=document.createElement('button');
-  b.className='chip'; b.type='button'; b.textContent=c;
-  b.addEventListener('click', function(){ sendMessage(c); });
-  chipsBox.appendChild(b);
-});
-
-/* Mic — Android native bridge first, browser SpeechRecognition otherwise.
-   The Android app exposes window.JarvisAndroid.startListening(); it calls
-   back window.onAndroidSpeechResult(transcript) / window.onAndroidSpeechError(msg).
-   In a browser we use SpeechRecognition with live interim results so the
-   user sees words as they speak, and only send on a final result. */
-var micBtn=document.getElementById('micBtn');
-var voiceStatus=document.getElementById('voiceStatus');
-var voiceLang=document.getElementById('voiceLang');
-var listening=false;
-
-function setVoiceStatus(text, isErr){
-  voiceStatus.textContent=text||'';
-  voiceStatus.classList.toggle('err', !!isErr);
-}
-function setListening(on){
-  listening=on;
-  micBtn.classList.toggle('listening', on);
-  if(on){ setBusy(true,'Listening'); }
-  else if(!listening){ setBusy(false); }
-}
-
-/* Android native bridge callbacks — defined up front so the app can call them. */
-window.onAndroidSpeechResult=function(transcript){
-  setListening(false);
-  var t=(transcript||'').trim();
-  if(!t){ setVoiceStatus('I did not catch that, Sir. Please try again.', true); return; }
-  setVoiceStatus('Heard: '+t);
-  document.getElementById('msg').value=t;
-  sendMessage(t);
-};
-window.onAndroidSpeechError=function(msg){
-  setListening(false);
-  setVoiceStatus(msg||'Voice input failed, Sir. Please try again or type it.', true);
-};
-if(window.JarvisAndroid && typeof window.JarvisAndroid.startListening==='function'){
-  document.getElementById('micNote').textContent='Voice input uses the Android app’s native speech recognition.';
-}
-
-var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!SR && !(window.JarvisAndroid && typeof window.JarvisAndroid.startListening==='function')){
-  document.getElementById('micNote').textContent='Voice input is not supported in this browser/app. On Android WebView it is unavailable — please type your message instead.';
-}
-function speechErrorText(code){
-  switch(code){
-    case 'no-speech': return 'I did not hear anything, Sir. Please speak a little louder and try again.';
-    case 'audio-capture': return 'No microphone was found, Sir. Please check the mic and try again.';
-    case 'not-allowed': return 'Microphone access was blocked, Sir. Please allow the mic and try again.';
-    case 'network': return 'Voice recognition needs the internet, Sir. Please check your connection and try again.';
-    case 'aborted': return 'Listening stopped, Sir.';
-    case 'language-not-supported': return 'That voice language is not supported here, Sir. Try English (India).';
-    default: return 'I did not catch that, Sir. Please try again or type it.';
-  }
-}
-micBtn.addEventListener('click', function(){
-  if(listening){ return; }
-  /* Android native bridge takes priority when the app provides it. */
-  if(window.JarvisAndroid && typeof window.JarvisAndroid.startListening==='function'){
-    setListening(true);
-    setVoiceStatus('Listening… speak now');
-    try{ window.JarvisAndroid.startListening(); }
-    catch(e){ setListening(false); setVoiceStatus('Voice input failed, Sir. Please try again or type it.', true); }
-    return;
-  }
-  if(!SR){
-    addMsg('JARVIS','Voice input is not supported in this browser or in the Android app, Sir. Please type your message instead.','jarvis');
-    return;
-  }
-  try{
-    var rec=new SR();
-    rec.lang=voiceLang.value||'en-IN';
-    rec.interimResults=true;   /* show words live as the user speaks */
-    rec.maxAlternatives=3;     /* best of 3 guesses, so recognition is more accurate */
-    rec.continuous=false;
-    var sent=false;
-    setListening(true);
-    setVoiceStatus('Listening… speak now');
-    rec.onresult=function(e){
-      var interim='', finalText='';
-      for(var i=e.resultIndex;i<e.results.length;i++){
-        var best=e.results[i][0].transcript;
-        if(e.results[i].isFinal){ finalText+=best; } else { interim+=best; }
-      }
-      if(interim){
-        document.getElementById('msg').value=interim;
-        setVoiceStatus('Heard: '+interim);
-      }
-      if(finalText){
-        sent=true;
-        var t=finalText.trim();
-        document.getElementById('msg').value=t;
-        setVoiceStatus('Heard: '+t);
-        setListening(false);
-        sendMessage(t);
-      }
-    };
-    rec.onerror=function(ev){
-      setListening(false);
-      setVoiceStatus(speechErrorText(ev && ev.error), true);
-      if(!sent){ addMsg('JARVIS', speechErrorText(ev && ev.error), 'jarvis'); }
-    };
-    rec.onend=function(){ setListening(false); };
-    rec.start();
-  }catch(e){
-    setListening(false);
-    setVoiceStatus('Voice input failed, Sir. Please try again or type it.', true);
-  }
-});
-
-/* Vision with preview */
-var imgInput=document.getElementById('img');
-var preview=document.getElementById('preview');
-imgInput.addEventListener('change', function(){
-  var f=imgInput.files[0];
-  if(!f){ preview.classList.remove('show'); preview.src=''; return; }
-  var url=URL.createObjectURL(f);
-  preview.src=url; preview.classList.add('show');
-});
-document.getElementById('visionBtn').addEventListener('click', async function(){
-  var f=imgInput.files[0];
-  if(!f){ addMsg('JARVIS','Please choose an image first, Sir.','jarvis'); return; }
-  addMsg('You','[image] '+f.name,'user');
-  var typing=addMsg('JARVIS','', 'jarvis typing');
-  typing.querySelector('span:nth-child(2)').innerHTML='<span class="dots">JARVIS is looking</span>';
-  setBusy(true,'Seeing');
-  try{
-    var fd=new FormData(); fd.append('file',f); fd.append('question','Describe this image in detail, in simple words.');
-    var r=await fetch('/api/vision',{method:'POST',body:fd});
-    var d=await r.json();
-    typing.remove();
-    addMsg('JARVIS', d.reply||d.error||'I could not see that image, Sir.','jarvis');
-    speak(d.reply||'');
-  }catch(e){
-    typing.remove();
-    addMsg('JARVIS','Sorry, Sir — the image could not be sent. Please try again.','jarvis');
-  }
-  setBusy(false);
-});
-
-/* Memory + tools */
-fetch('/api/memory').then(function(r){return r.json();}).then(function(d){
-  var box=document.getElementById('memoryBox');
-  var facts=(d&&d.facts)||[];
-  var prefs=(d&&d.preferences)||[];
-  if(!facts.length && !prefs.length){ box.innerHTML='<p class="empty">No facts saved yet. Tell Jarvis something to remember, e.g. “Remember my name is Kasthuri”.</p>'; return; }
-  var ul=document.createElement('ul');
-  facts.forEach(function(f){ var li=document.createElement('li'); li.textContent=(typeof f==='string')?f:JSON.stringify(f); ul.appendChild(li); });
-  prefs.forEach(function(f){ var li=document.createElement('li'); li.textContent='Preference: '+((typeof f==='string')?f:JSON.stringify(f)); ul.appendChild(li); });
-  box.innerHTML=''; box.appendChild(ul);
-}).catch(function(){
-  document.getElementById('memoryBox').innerHTML='<p class="empty">Memory could not be loaded.</p>';
-});
-/* Tools — loaded live from /api/tools, one clickable chip per tool.
-   Tap a chip to ask Jarvis to use that tool (sends a sample prompt). */
-var toolPrompts={
-  get_time:"What time is it?",
-  get_date:"What is today's date?",
-  calculate:"Calculate 25*4+10",
-  web_search:"Search the web for GTA 6 news",
-  get_news:"Give me the latest news headlines",
-  get_weather:"Weather in Bengaluru",
-  joke:"Tell me a joke",
-  random_fact:"Tell me a random fact",
-  define_word:"Define the word serendipity",
-  translate:"Translate 'good morning' to Hindi",
-  currency_convert:"Convert 100 USD to INR",
-  system_status:"What is your system status?",
-  save_note:"Save a note: buy milk tomorrow",
-  list_notes:"List my notes",
-  set_reminder:"Set a reminder to call mom in 30 minutes",
-  list_reminders:"List my reminders"
-};
-fetch('/api/tools').then(function(r){return r.json();}).then(function(d){
-  var row=document.getElementById('toolsRow');
-  var tools=d.tools||[];
-  if(!tools.length){ row.innerHTML='<span class="empty">No tools listed.</span>'; return; }
-  row.innerHTML='';
-  tools.forEach(function(t){
-    /* Accept both the new {name, description} objects and plain name strings. */
-    var name=(typeof t==='string')?t:(t.name||'');
-    var desc=(typeof t==='string')?'':(t.description||'');
-    if(!name) return;
-    var b=document.createElement('button');
-    b.className='tool-tag'; b.type='button'; b.textContent=name;
-    if(desc) b.title=desc;
-    b.addEventListener('click', function(){
-      sendMessage(toolPrompts[name]||('Use the '+name+' tool'));
-    });
-    row.appendChild(b);
-  });
-}).catch(function(){
-  document.getElementById('toolsRow').innerHTML='<span class="empty">Tools could not be loaded.</span>';
-});
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id);let mode=(location.pathname==="/ultron"||localStorage.getItem("jarvis_mode")==="ultron")?"ultron":"jarvis";
+let history=[],lastUser="",listening=false,busy=false;
+function appToken(){try{if(window.JarvisAndroid&&JarvisAndroid.getAppToken)return JarvisAndroid.getAppToken()||""}catch(e){}return localStorage.getItem("jarvis_app_token")||""}
+function authHeaders(extra){const h=Object.assign({},extra||{});const t=appToken();if(t)h["Authorization"]="Bearer "+t;return h}
+function setState(state,label){document.querySelectorAll(".orb").forEach(o=>{o.classList.remove("listening","thinking","speaking","error");if(state)o.classList.add(state)});$("stateLine").textContent=label||"Ready"}
+function setMode(next,announce){mode=next;localStorage.setItem("jarvis_mode",mode);document.body.classList.toggle("ultron",mode==="ultron");$("classicBtn").classList.toggle("active",mode==="jarvis");$("ultronBtn").classList.toggle("active",mode==="ultron");$("appTitle").innerHTML=mode==="ultron"?"ULT<span>RON</span>":"JAR<span>VIS</span>";$("appSub").textContent=mode==="ultron"?"Ultron mode inside Jarvis":"Just A Rather Very Intelligent System";$("msg").placeholder=mode==="ultron"?"Talk to Ultron…":"Talk to Jarvis…";document.title=mode==="ultron"?"ULTRON · Jarvis":"JARVIS · Ultron Mode";if(announce)addMsg(mode==="ultron"?"ULTRON":"JARVIS",mode==="ultron"?"Ultron mode online. Tap the orb and speak.":"Classic Jarvis online, Sir.","assistant")}
+$("classicBtn").onclick=()=>setMode("jarvis",true);$("ultronBtn").onclick=()=>setMode("ultron",true);
+function tick(){$("clock").textContent=new Date().toLocaleString([],{weekday:"short",hour:"2-digit",minute:"2-digit"})}tick();setInterval(tick,20000);
+function addMsg(who,text,cls){const d=document.createElement("div");d.className="msg "+cls;const w=document.createElement("span");w.className="who";w.textContent=who;const b=document.createElement("span");b.textContent=text;d.append(w,b);$("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight;return d}
+async function checkHealth(){try{const r=await fetch("/health",{cache:"no-store"});const d=await r.json();$("statusPill").textContent="● Online · v"+(d.version||"2");$("statusPill").classList.remove("off");$("modelPill").textContent="Gemini · "+(d.model||"flash");if(d.auth_enabled&&!appToken()){$("tokenStatus").textContent="Server token is on. Save your app token in Settings, or use the phone app."}}catch(e){$("statusPill").textContent="● Waking server…";$("statusPill").classList.add("off");setTimeout(checkHealth,5000)}}
+function speak(text){if(!text||!$("speakToggle").checked)return;const rate=mode==="ultron"?0.92:1.0,pitch=mode==="ultron"?0.72:1.0,lang=$("voiceLang").value;setState("speaking","Speaking");const done=()=>setTimeout(()=>{if(!busy&&!listening)setState("","Ready")},Math.min(12000,900+text.length*55));try{if(window.JarvisAndroid&&JarvisAndroid.speak){try{JarvisAndroid.speak(text,rate,pitch,lang)}catch(e){try{JarvisAndroid.speak(text,rate,pitch)}catch(e2){JarvisAndroid.speak(text)}}done();return}}catch(e){}if("speechSynthesis" in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=rate;u.pitch=pitch;u.lang=lang;u.onend=()=>setState("","Ready");speechSynthesis.speak(u)}else done()}
+$("stopSpeakBtn").onclick=()=>{try{if(window.JarvisAndroid&&JarvisAndroid.stopSpeaking)JarvisAndroid.stopSpeaking()}catch(e){}if("speechSynthesis" in window)speechSynthesis.cancel();setState("","Ready")};
+async function sendMessage(text,retry){const v=(text||"").trim();if(!v||busy)return;busy=true;$("sendBtn").disabled=true;$("retryBtn").disabled=true;lastUser=v;if(!retry){addMsg("You",v,"user")}const typing=addMsg(mode==="ultron"?"ULTRON":"JARVIS","Thinking…","assistant typing");setState("thinking","Thinking");const prior=history.slice(-12);try{const endpoint=mode==="ultron"?"/api/ultron/chat":"/api/chat";const r=await fetch(endpoint,{method:"POST",headers:authHeaders({"Content-Type":"application/json"}),body:JSON.stringify({message:v,history:prior})});const d=await r.json().catch(()=>({}));typing.remove();if(!r.ok)throw new Error(d.error||"Server could not answer.");const reply=d.reply||"No reply came back.";addMsg(mode==="ultron"?"ULTRON":"JARVIS",reply,"assistant");if(!retry)history.push({role:"user",content:v});history.push({role:"assistant",content:reply});history=history.slice(-24);speak(reply)}catch(e){typing.remove();addMsg(mode==="ultron"?"ULTRON":"JARVIS",e.message||"I could not reach the server. Tap Retry.","assistant");setState("error","Error · tap Retry");$("retryBtn").disabled=false}busy=false;$("sendBtn").disabled=false;if($("stateLine").textContent==="Thinking")setState("","Ready")}
+$("sendBtn").onclick=()=>{const v=$("msg").value;$("msg").value="";sendMessage(v)};$("msg").addEventListener("keydown",e=>{if(e.key==="Enter")$("sendBtn").click()});$("retryBtn").onclick=()=>sendMessage(lastUser,true);
+["What time is it?","Weather in Bengaluru","Calculate 25*4+10","Search the web for GTA 6 news","Tell me a joke"].forEach(c=>{const b=document.createElement("button");b.className="chip";b.textContent=c;b.onclick=()=>sendMessage(c);$("chips").appendChild(b)});
+function voiceStatus(t,err){$("voiceStatus").textContent=t||"";$("voiceStatus").classList.toggle("err",!!err)}
+function setListening(on){listening=on;$("micBtn").classList.toggle("listening",on);setState(on?"listening":"",on?"Listening":"Ready")}
+window.onAndroidSpeechPartial=t=>{if(t){$("msg").value=t;voiceStatus("Hearing: "+t)}};
+window.onAndroidSpeechResult=t=>{setListening(false);t=(t||"").trim();if(!t){voiceStatus("I did not catch that. Try again.",true);return}$("msg").value=t;voiceStatus("Heard: "+t);sendMessage(t)};
+window.onAndroidSpeechError=m=>{setListening(false);voiceStatus(m||"Voice input failed. Type instead.",true);setState("error","Voice error")};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function startVoice(){if(listening||busy)return;const lang=$("voiceLang").value;try{if(window.JarvisAndroid&&JarvisAndroid.startListening){setListening(true);voiceStatus("Listening… speak now");try{JarvisAndroid.startListening(lang)}catch(e){JarvisAndroid.startListening()}return}}catch(e){setListening(false);voiceStatus("Voice input failed. Type instead.",true);return}if(!SR){voiceStatus("Voice input is not supported in this browser. Type instead.",true);return}const rec=new SR();rec.lang=lang;rec.interimResults=true;rec.maxAlternatives=3;setListening(true);voiceStatus("Listening… speak now");rec.onresult=e=>{let interim="",final="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)final+=t;else interim+=t}if(interim){$("msg").value=interim;voiceStatus("Hearing: "+interim)}if(final){setListening(false);$("msg").value=final.trim();sendMessage(final.trim())}};rec.onerror=e=>{setListening(false);voiceStatus("Voice error: "+(e.error||"unknown")+". Type instead.",true)};rec.onend=()=>{if(listening)setListening(false)};try{rec.start()}catch(e){setListening(false);voiceStatus("Voice input failed. Type instead.",true)}}
+$("micBtn").onclick=startVoice;$("orbBtn").onclick=startVoice;$("heroOrb").onclick=startVoice;
+$("img").onchange=()=>{const f=$("img").files[0];if(!f)return;$("preview").src=URL.createObjectURL(f);$("preview").classList.add("show")};
+$("visionBtn").onclick=async()=>{const f=$("img").files[0];if(!f){addMsg("JARVIS","Choose an image first.","assistant");return}if(f.size>5*1024*1024){addMsg("JARVIS","Image is too large. Use under 5 MB.","assistant");return}addMsg("You","[image] "+f.name,"user");setState("thinking","Looking");const fd=new FormData();fd.append("file",f);fd.append("question","Describe this image in simple words.");try{const r=await fetch(mode==="ultron"?"/api/ultron/vision":"/api/vision",{method:"POST",headers:authHeaders(),body:fd});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Vision failed.");addMsg(mode==="ultron"?"ULTRON":"JARVIS",d.reply||"I could not see that image.","assistant");speak(d.reply||"")}catch(e){addMsg("JARVIS",e.message,"assistant");setState("error","Vision error")}if($("stateLine").textContent==="Looking")setState("","Ready")};
+$("loadMemoryBtn").onclick=async()=>{try{const r=await fetch("/api/memory",{headers:authHeaders()});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Memory locked.");const facts=d.facts||[],prefs=d.preferences||[];$("memoryBox").innerHTML="";if(!facts.length&&!prefs.length){$("memoryBox").innerHTML='<p class="empty">No memory saved yet.</p>';return}const ul=document.createElement("ul");facts.concat(prefs.map(x=>"Preference: "+x)).forEach(x=>{const li=document.createElement("li");li.textContent=x;ul.appendChild(li)});$("memoryBox").appendChild(ul)}catch(e){$("memoryBox").innerHTML='<p class="empty"></p>';$("memoryBox").firstChild.textContent=e.message}};
+const toolPrompts={get_time:"What time is it?",get_date:"What is today's date?",calculate:"Calculate 25*4+10",web_search:"Search the web for GTA 6 news",get_news:"Give me the latest news headlines",get_weather:"Weather in Bengaluru",joke:"Tell me a joke",random_fact:"Tell me a random fact",define_word:"Define the word serendipity",translate:"Translate 'good morning' to Hindi",currency_convert:"Convert 100 USD to INR",system_status:"What is your system status?",save_note:"Save a note: buy milk tomorrow",list_notes:"List my notes",set_reminder:"Set a reminder to call mom in 30 minutes",list_reminders:"List my reminders"};
+$("loadToolsBtn").onclick=async()=>{try{const r=await fetch("/api/tools",{headers:authHeaders()});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Tools locked.");$("toolsRow").innerHTML="";(d.tools||[]).forEach(t=>{const b=document.createElement("button");b.className="tool-tag";b.textContent=t.name+(t.risk&&t.risk!=="read"?" · approval":"");b.title=t.description||"";b.onclick=()=>sendMessage(toolPrompts[t.name]||("Use the "+t.name+" tool"));$("toolsRow").appendChild(b)})}catch(e){$("toolsRow").textContent=e.message}};
+$("saveTokenBtn").onclick=()=>{const v=$("tokenInput").value.trim();if(v){localStorage.setItem("jarvis_app_token",v);$("tokenInput").value="";$("tokenStatus").textContent="Token saved in this browser.";checkHealth()}};
+$("clearTokenBtn").onclick=()=>{localStorage.removeItem("jarvis_app_token");$("tokenStatus").textContent="Browser token cleared."};
+setMode(mode,false);addMsg(mode==="ultron"?"ULTRON":"JARVIS",mode==="ultron"?"Ultron mode online. Tap the orb and speak.":"Good day, Sir. Jarvis and Ultron mode are ready.","assistant");checkHealth();
+</script></body></html>

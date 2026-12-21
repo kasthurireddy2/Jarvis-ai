@@ -1,4 +1,4 @@
-# JARVIS — Gemini-powered personal AI agent
+# JARVIS — Gemini-powered personal AI agent with Ultron mode
 
 A Jarvis-style agent, like in Iron Man, built to run on the cloud from a GitHub repo. Open source under the MIT license — use it, fork it, make it yours.
 
@@ -7,9 +7,11 @@ A Jarvis-style agent, like in Iron Man, built to run on the cloud from a GitHub 
 - Chats in text, remembers you, your preferences and past work
 - Sees images / screenshots and describes them (vision)
 - Voice in your browser (speech-to-text) + spoken replies (text-to-speech)
-- Tools: time, date, calculator, web search, news, weather, jokes, translate, currency, notes, reminders, LinkedIn posting
+- Tools: time, date, calculator, web search, news, weather, jokes, translate, currency, notes, reminders. LinkedIn posting stays behind separate secret-guarded scheduled endpoints, not model tools.
 - Permanent memory (Upstash Redis) — facts survive redeploys
-- Multi-step tasks and a premium Iron Man HUD web UI
+- Ultron mode inside the same Jarvis app: red neural-orb HUD, voice-first tap-to-talk, classic Jarvis retained
+- Conversation history, instant intents, bounded validated tools, approval for side effects
+- App-token auth, rate limits, secret redaction, untrusted tool-data handling
 
 ## Memory — command words
 
@@ -27,10 +29,19 @@ Every Gemini call has a 30s per-model timeout and a 2-minute overall
 deadline, so a stalled model falls through to the next one instead of
 leaving chat stuck on "thinking..." forever.
 
+## Ultron mode and model core
+
+Open `/ultron` or tap **ULTRON MODE** in the same Jarvis phone app. Ultron is a
+calmer, direct persona and red orb HUD sharing Jarvis memory/tools. The model
+core sends bounded conversation history, selects relevant memory, routes instant
+commands before Gemini, redacts secrets, wraps tool/web output as untrusted data,
+and runs at most three validated tools. Write tools need an explicit request or
+approval. Gemini fallback models remain the free route; optional
+`OPENROUTER_API_KEY` / `NVIDIA_API_KEY` hooks are used only if the owner sets them.
+
 ## LinkedIn posting
 
-Jarvis can post to your LinkedIn profile — say "post to LinkedIn: ..." or
-use the `post_to_linkedin` tool. It needs `LINKEDIN_ACCESS_TOKEN` (OAuth
+Scheduled LinkedIn posting uses secret-guarded endpoints, not chat/model tools. It needs `LINKEDIN_ACCESS_TOKEN` (OAuth
 token with the `w_member_social` scope) in Render env vars; your profile ID
 is fetched automatically. Getting the token means creating a LinkedIn
 developer app — see the setup steps in the LinkedIn docs, or ask Muse and
@@ -90,6 +101,8 @@ On the free tier Render sleeps after inactivity — first reply after a sleep ta
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | — | **Permanent memory (free Upstash Redis).** Set both in Render env vars and Jarvis remembers facts forever, across redeploys. Without them it falls back to local `data/memory.json`, which Render wipes on redeploy. |
 | `JARVIS_NAME` | `JARVIS` | The name Jarvis calls itself |
 | `JARVIS_POST_SECRET` | — | Secret guarding `POST /api/post-linkedin` (scheduled posting). Set the same value in the request body and in Render env vars. |
+| `JARVIS_APP_TOKEN` | — | Strong private token for chat/vision/memory/tools/Ultron APIs. Set in Render; rebuilt phone app supplies it, browser users save it in Settings. |
+| `OPENROUTER_API_KEY` / `NVIDIA_API_KEY` | — | Optional fallback model hooks only. Not required; existing Gemini key remains primary. |
 | `USER_NAME` | `Sir` | What Jarvis calls you |
 
 ## Files
@@ -98,14 +111,18 @@ On the free tier Render sleeps after inactivity — first reply after a sleep ta
 - `app/agent.py` — Gemini brain, tools, vision
 - `app/memory.py` — long-term memory: permanent in Upstash Redis when configured, else `data/memory.json`
 - `app/tools.py` — tools Jarvis can call (time, calc, search, weather, notes)
-- `static/index.html` — chat UI with voice + image upload
+- `static/index.html` — Jarvis + Ultron mode phone UI with voice + image upload
+- `app/security.py` — redaction, rate limiting, content-free action log
+- `tests/` — auth, calculator, memory, history, tool approval, injection evals
+- `SECURITY.md` — security controls and owner token setup
 - `render.yaml` / `Dockerfile` — cloud deploy
 
 ## Safety
 
 - Jarvis has no access to your accounts unless you add those tools yourself.
 - Never share your `GEMINI_API_KEY` or any access token. If one leaks, revoke it and make a new one.
-- Jarvis can browse and make files, but it will not post, pay for, or send anything on your behalf without you telling it to.
+- Jarvis will not post, pay, send, delete, or handle passwords/OTPs/PINs/cards from chat without explicit approval; credential entry stays with you in official apps.
+- Safety patterns were inspired by OpenUltron (Apache-2.0); this is original Jarvis code with no copied OpenUltron code/assets.
 
 ## License
 
