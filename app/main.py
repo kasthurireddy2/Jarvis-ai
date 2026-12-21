@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from .agent import JARVIS_NAME, chat, describe_image
 from .linkedin_tool import delete_linkedin_post, post_to_linkedin, post_to_linkedin_with_image
 from .memory import load_memory
+from .phone import parse_phone_action, phone_reply
 from .security import action_log, rate_limiter, redact_secrets
 from .tools import TOOL_RISK, TOOLS
 
@@ -137,6 +138,12 @@ def _do_chat(request: Request, payload: dict, persona: str):
     message, history, approved, err = _chat_payload(payload)
     if err:
         return err
+    phone_action = parse_phone_action(message)
+    if phone_action:
+        action_log.add(f"phone.{phone_action['type']}", status="sent_to_app",
+                       risk=phone_action.get("risk", "read"))
+        return {"reply": phone_reply(phone_action), "persona": persona,
+                "phone_action": phone_action}
     try:
         reply = chat(message, history=history, persona=persona, approved_tools=approved)
         action_log.add(f"chat.{persona}", status="ok", risk="read")

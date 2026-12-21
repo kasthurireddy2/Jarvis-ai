@@ -104,3 +104,12 @@ def test_memory_dedupe_and_relevance(tmp_path, monkeypatch):
     memory.remember_fact("Favourite colour is blue")
     assert len(memory.load_memory()["facts"]) == 2
     assert "Kasthuri" in memory.relevant_memory_text("what is my name")
+
+
+def test_phone_action_allowlist():
+    from app.phone import parse_phone_action
+    assert parse_phone_action("open WhatsApp")["type"] == "open_app"
+    assert parse_phone_action("flashlight on")["enabled"] is True
+    assert parse_phone_action("set alarm 7:30 am")["hour"] == 7
+    assert parse_phone_action("click Send")["risk"] == "confirm"
+    assert parse_phone_action("install this apk silently") is None

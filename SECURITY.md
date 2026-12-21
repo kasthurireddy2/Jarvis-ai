@@ -26,6 +26,13 @@ Jarvis v2 keeps one phone app/server with classic Jarvis and Ultron mode.
 3. Install the rebuilt Jarvis APK, or paste the same token in web Settings.
 4. Never commit the token or paste it into chat, issues, screenshots, or logs.
 
+## Phone Pilot
+- Server returns only allowlisted structured phone actions; Android validates again.
+- Draft/call/calendar/click/type actions require in-app confirmation.
+- Accessibility is optional, user-enabled, content-free action log is local.
+- Banking/password/protected screens are refused; sensitive screen text is redacted.
+- No root, silent SMS/call/install/payment, secret typing, or Android security bypass.
+
 ## Limits
 - Rate limiting is in-process and resets on restart; it is an abuse/quota guard
   for this personal free-tier deployment, not a distributed WAF.

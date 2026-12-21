@@ -39,6 +39,18 @@ and runs at most three validated tools. Write tools need an explicit request or
 approval. Gemini fallback models remain the free route; optional
 `OPENROUTER_API_KEY` / `NVIDIA_API_KEY` hooks are used only if the owner sets them.
 
+## Phone Pilot
+
+The Android app can run structured, allowlisted phone actions returned by the
+server: open apps by name, URLs, Maps, dialer, SMS/WhatsApp drafts, share sheet,
+alarm/timer, flashlight, volume, brightness with Android permission, and Calendar
+drafts. Optional Accessibility (**Jarvis Pilot**, enabled by the user in Android
+Settings) can read redacted screen text, click by visible text, type into a focused
+field, scroll, and use back/home/recents. Risky actions ask first; Stop Pilot is
+available in UI and by saying/typing “stop pilot”. Pilot refuses banking/password
+screens and never types passwords, OTPs, PINs, or codes. It does not silently send
+SMS/WhatsApp, call, install apps, pay, or bypass Android security.
+
 ## LinkedIn posting
 
 Scheduled LinkedIn posting uses secret-guarded endpoints, not chat/model tools. It needs `LINKEDIN_ACCESS_TOKEN` (OAuth
