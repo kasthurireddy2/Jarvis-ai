@@ -27,8 +27,30 @@ MAX_IMAGE_BYTES = 5 * 1024 * 1024
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
 
 
+# SHA-256 of the token embedded in the owner's phone app.  Only the hash is
+# stored here, never the token itself.  JARVIS_APP_TOKEN (env) is also accepted
+# so the owner can rotate/add a token without rebuilding the app.
+_BUILTIN_APP_TOKEN_SHA256 = "ee7b7d7c460b7701939cc323eb4ceb8bc15b5f9dcd83f981da9ed3de2e672ef2"
+
+
 def _app_token() -> str:
     return os.environ.get("JARVIS_APP_TOKEN", "").strip()
+
+
+def _auth_enabled() -> bool:
+    return bool(_app_token() or _BUILTIN_APP_TOKEN_SHA256)
+
+
+def _token_matches(provided: str) -> bool:
+    if not provided:
+        return False
+    expected = _app_token()
+    if expected and hmac.compare_digest(provided, expected):
+        return True
+    if _BUILTIN_APP_TOKEN_SHA256:
+        provided_hash = hashlib.sha256(provided.encode()).hexdigest()
+        return hmac.compare_digest(provided_hash, _BUILTIN_APP_TOKEN_SHA256)
+    return False
 
 
 def _provided_token(request: Request) -> str:
@@ -39,18 +61,16 @@ def _provided_token(request: Request) -> str:
 
 
 def _auth_error(request: Request) -> JSONResponse | None:
-    """Require JARVIS_APP_TOKEN only when the owner has configured it.
+    """Require a valid app token.
 
-    This allows a safe rollout: code can deploy before the Render env var is
-    set, then auth turns on as soon as the env var exists.  The rebuilt phone
-    app sends the token through its native bridge; browsers can save it in
-    Settings/localStorage.
+    Accepted: JARVIS_APP_TOKEN env var, or the token whose SHA-256 hash is
+    built in above (the owner's phone app token).  Browsers can save the
+    token in Settings/localStorage.
     """
-    expected = _app_token()
-    if not expected:
+    if not _auth_enabled():
         return None
     provided = _provided_token(request)
-    if not provided or not hmac.compare_digest(provided, expected):
+    if not _token_matches(provided):
         action_log.add(request.url.path, status="unauthorized", risk="auth")
         return JSONResponse({"error": "App token required. Open Settings and save your Jarvis app token."},
                             status_code=401)
@@ -98,7 +118,7 @@ def health():
         "model": os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
         "version": VERSION,
         "ultron_mode": True,
-        "auth_enabled": bool(_app_token()),
+        "auth_enabled": _auth_enabled(),
     }
 
 
