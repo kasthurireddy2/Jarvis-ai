@@ -139,3 +139,8 @@ On the free tier Render sleeps after inactivity — first reply after a sleep ta
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+
+## Credits
+
+Quick Settings tile, home widget, mic mute, session timer, and steer patterns were inspired by Joyride (MIT) by fundotinc. Jarvis implementation is original code; no Joyride code or OpenAI account integration is used.
