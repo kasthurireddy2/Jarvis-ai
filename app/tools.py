@@ -6,6 +6,8 @@ import re
 
 import requests
 
+from .web_reader import read_url
+
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
 NOTES_FILE = os.path.join(DATA_DIR, "notes.json")
 
@@ -291,6 +293,7 @@ TOOLS = {
     "get_date": (get_date, "Today's date and day of the week"),
     "calculate": (calculate, "Calculate a maths expression, e.g. '25*4+10'"),
     "web_search": (web_search, "Search the web for a topic"),
+    "read_url": (read_url, "Read one public http/https webpage URL the user gave, e.g. 'https://example.com'"),
     "get_news": (get_news, "Top news headlines, optionally about a topic"),
     "get_weather": (get_weather, "Weather for a city, e.g. 'Bengaluru'"),
     "joke": (joke, "Tell a clean joke"),
@@ -311,7 +314,7 @@ TOOLS = {
 # absent here; it remains behind its separate secret-guarded endpoints.
 TOOL_RISK = {
     "get_time": "read", "get_date": "read", "calculate": "read",
-    "web_search": "read", "get_news": "read", "get_weather": "read",
+    "web_search": "read", "read_url": "read", "get_news": "read", "get_weather": "read",
     "joke": "read", "random_fact": "read", "define_word": "read",
     "translate": "read", "currency_convert": "read", "system_status": "read",
     "list_notes": "read", "list_reminders": "read",

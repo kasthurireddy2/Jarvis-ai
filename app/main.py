@@ -17,11 +17,12 @@ from .memory import load_memory
 from .phone import parse_phone_action, parse_phone_plan, phone_reply
 from .security import action_log, rate_limiter, redact_secrets
 from .tools import TOOL_RISK, TOOLS
+from .web_reader import OBSCURA_VERSION, obscura_available
 
 logger = logging.getLogger("jarvis")
 app = FastAPI(title="JARVIS", docs_url=None, redoc_url=None, openapi_url=None)
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "2.0-ultron"
+VERSION = "2.1-obscura"
 MAX_MESSAGE_CHARS = 4000
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
@@ -119,6 +120,12 @@ def health():
         "version": VERSION,
         "ultron_mode": True,
         "auth_enabled": _auth_enabled(),
+        "web_reader": {
+            "tool": "read_url",
+            "obscura_available": obscura_available(),
+            "obscura_version": OBSCURA_VERSION if obscura_available() else None,
+            "fallback": "direct",
+        },
     }
 
 

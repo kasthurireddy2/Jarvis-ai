@@ -7,7 +7,8 @@ A Jarvis-style agent, like in Iron Man, built to run on the cloud from a GitHub 
 - Chats in text, remembers you, your preferences and past work
 - Sees images / screenshots and describes them (vision)
 - Voice in your browser (speech-to-text) + spoken replies (text-to-speech)
-- Tools: time, date, calculator, web search, news, weather, jokes, translate, currency, notes, reminders. LinkedIn posting stays behind separate secret-guarded scheduled endpoints, not model tools.
+- Tools: time, date, calculator, web search, public webpage reading, news, weather, jokes, translate, currency, notes, reminders. LinkedIn posting stays behind separate secret-guarded scheduled endpoints, not model tools.
+- Webpage reading: give Jarvis one public URL, for example `Read https://example.com and tell me the main point`. The Docker image includes pinned non-stealth Obscura 0.2.9 for fixed text extraction, with a bounded direct-request fallback. It does not log in, submit forms, buy anything, execute downloads, use stealth fingerprinting, or read local/private network addresses.
 - Permanent memory (Upstash Redis) — facts survive redeploys
 - Ultron mode inside the same Jarvis app: red neural-orb HUD, voice-first tap-to-talk, classic Jarvis retained
 - Conversation history, instant intents, bounded validated tools, approval for side effects
@@ -115,6 +116,7 @@ On the free tier Render sleeps after inactivity — first reply after a sleep ta
 | `JARVIS_POST_SECRET` | — | Secret guarding `POST /api/post-linkedin` (scheduled posting). Set the same value in the request body and in Render env vars. |
 | `JARVIS_APP_TOKEN` | — | Strong private token for chat/vision/memory/tools/Ultron APIs. Set in Render; rebuilt phone app supplies it, browser users save it in Settings. |
 | `OPENROUTER_API_KEY` / `NVIDIA_API_KEY` | — | Optional fallback model hooks only. Not required; existing Gemini key remains primary. |
+| `OBSCURA_PATH` | `obscura` on PATH | Optional local path to the non-stealth Obscura binary. The Render Docker image installs the pinned binary automatically. |
 | `USER_NAME` | `Sir` | What Jarvis calls you |
 
 ## Files
@@ -122,7 +124,8 @@ On the free tier Render sleeps after inactivity — first reply after a sleep ta
 - `app/main.py` — FastAPI server + web UI + API endpoints
 - `app/agent.py` — Gemini brain, tools, vision
 - `app/memory.py` — long-term memory: permanent in Upstash Redis when configured, else `data/memory.json`
-- `app/tools.py` — tools Jarvis can call (time, calc, search, weather, notes)
+- `app/tools.py` — tools Jarvis can call (time, calc, search, webpage reading, weather, notes)
+- `app/web_reader.py` — SSRF-guarded public webpage reader using Obscura with direct fallback
 - `static/index.html` — Jarvis + Ultron mode phone UI with voice + image upload
 - `app/security.py` — redaction, rate limiting, content-free action log
 - `tests/` — auth, calculator, memory, history, tool approval, injection evals
@@ -144,3 +147,5 @@ MIT — see [LICENSE](LICENSE).
 ## Credits
 
 Quick Settings tile, home widget, mic mute, session timer, and steer patterns were inspired by Joyride (MIT) by fundotinc. Jarvis implementation is original code; no Joyride code or OpenAI account integration is used.
+
+Webpage text extraction uses Obscura by h4ckf0r0day and contributors (Apache-2.0), pinned to the non-stealth no-render Linux x86-64 v0.2.9 release asset in the Dockerfile.
