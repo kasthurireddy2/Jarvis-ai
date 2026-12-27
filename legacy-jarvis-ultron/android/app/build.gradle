@@ -1,0 +1,30 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.kasthuri.jarvis'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.kasthuri.jarvis'
+        minSdk 24
+        targetSdk 33
+        versionCode 10
+        versionName '2.6-joyride'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+        debug {
+            debuggable true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

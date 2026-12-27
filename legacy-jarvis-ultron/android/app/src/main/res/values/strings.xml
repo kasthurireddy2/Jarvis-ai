@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_description">Jarvis Pilot reads screen text only when you ask, redacts sensitive text, and clicks or types only after your confirmation. It refuses banking and password screens.</string>
+    <string name="widget_description">Open Jarvis Ultron Pilot</string>
+</resources>
