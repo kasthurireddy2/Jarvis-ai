@@ -54,7 +54,7 @@
             android:lineSpacingExtra="3dp"
             android:padding="20dp"
             android:text="Kept only on this phone, encrypted, and left out of backups. When you ask for something, only the lines that match it are sent with the request to the AI model you chose on OpenRouter. Message text, numbers, codes and passwords are never kept. To add something, say “remember that…”. To remove it, tap ×, or say “forget…”."
-            android:textColor="#C9CBE0"
+            android:textColor="#C7DDF5"
             android:textSize="13sp" />
 
         <TextView

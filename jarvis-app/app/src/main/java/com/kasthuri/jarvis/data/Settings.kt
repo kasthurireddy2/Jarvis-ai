@@ -154,7 +154,7 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean("profile_seen", false)
         set(value) = prefs.edit().putBoolean("profile_seen", value).apply()
 
-    /** The Ultron orb that stands on the screen during a session. */
+    /** The Jarvis orb that stands on the screen during a session. */
     var toy: Boolean
         get() = prefs.getBoolean("toy", true)
         set(value) = prefs.edit().putBoolean("toy", value).apply()

@@ -33,7 +33,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
-                android:text="SPACEJUMP"
+                android:text="JARVIS2010"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
@@ -103,7 +103,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:textColor="#D9CFA6"
+                        android:textColor="#A9C6E8"
                         android:textSize="13sp" />
                 </LinearLayout>
 
@@ -309,7 +309,7 @@
                 android:paddingEnd="18dp"
                 android:paddingBottom="14dp"
                 android:text="“Open YouTube and play lo-fi music”"
-                android:textColor="#C9CBE0"
+                android:textColor="#C7DDF5"
                 android:textSize="14sp" />
 
             <TextView
@@ -322,7 +322,7 @@
                 android:paddingEnd="18dp"
                 android:paddingBottom="14dp"
                 android:text="“Add a meeting tomorrow at 10”"
-                android:textColor="#C9CBE0"
+                android:textColor="#C7DDF5"
                 android:textSize="14sp" />
 
             <TextView
@@ -335,7 +335,7 @@
                 android:paddingEnd="18dp"
                 android:paddingBottom="14dp"
                 android:text="“What's my battery percentage?”"
-                android:textColor="#C9CBE0"
+                android:textColor="#C7DDF5"
                 android:textSize="14sp" />
         </LinearLayout>
     </LinearLayout>

@@ -43,13 +43,13 @@ class SettingsPage(private val kit: Kit, onBack: () -> Unit) {
             sub = "Only if your phone blocks the switch", lead = if (toDo) kit.setupMark(false) else null, onClick = onClick,
         )
 
-        /** The red Ultron orb shown during a session. */
+        /** The deep blue Jarvis orb shown during a session. */
         fun toyRow(kit: Kit, on: Boolean, new: Boolean, onClick: () -> Unit): View =
-            kit.row("Ultron orb", if (on) "On" else "Off", if (on) Kit.LIME else Kit.SECONDARY, badge = "New".takeIf { new }, highlight = new, onClick = onClick)
+            kit.row("Jarvis orb", if (on) "On" else "Off", if (on) Kit.LIME else Kit.SECONDARY, badge = "New".takeIf { new }, highlight = new, onClick = onClick)
 
         fun aboutToy(kit: Kit, on: Boolean, onOff: () -> Unit, onOn: () -> Unit): View = kit.dialogBox(
-            "Ultron orb",
-            "A red Ultron orb stays on the screen while Jarvis runs. It turns amber during a confirmation countdown. " +
+            "Jarvis orb",
+            "A deep blue Jarvis orb stays on the screen while Jarvis runs. Its rings spin faster during a confirmation countdown. " +
                 "Drag it anywhere.",
             emptyList(), if (on) "Turn off" else "Not now", if (on) "Keep it" else "Turn on", onOff, onOn,
         )

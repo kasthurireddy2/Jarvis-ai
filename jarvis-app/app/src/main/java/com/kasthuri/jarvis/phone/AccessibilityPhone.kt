@@ -366,12 +366,12 @@ class AccessibilityPhone(
     var aside: ((Boolean) -> Unit)? = null
 
     /**
-     * Called with true before a screenshot and false right after: hides the Ultron orb. Returns true
+     * Called with true before a screenshot and false right after: hides the Jarvis orb. Returns true
      * when it had to, and runs the block once the orb is really off the screen.
      */
     var unseen: ((Boolean, () -> Unit) -> Boolean)? = null
 
-    /** Whether the Ultron orb got the touch that was meant to land at this place, because Android was slow to move it aside. */
+    /** Whether the Jarvis orb got the touch that was meant to land at this place, because Android was slow to move it aside. */
     var caught: ((Float, Float) -> Boolean)? = null
 
     /** A finger from one place to another, or a tap when both are the same. */
@@ -827,7 +827,7 @@ class AccessibilityPhone(
 
     private class ShotFailed(code: Int) : Exception("Screenshot failed ($code)")
 
-    /** Done once the Ultron orb is off the screen for a picture. Null while it's on. */
+    /** Done once the Jarvis orb is off the screen for a picture. Null while it's on. */
     @Volatile
     private var gone: CompletableDeferred<Unit>? = null
 
@@ -938,7 +938,7 @@ class AccessibilityPhone(
         const val ASIDE_SETTLE_MS = 48L
         /** How long the orb gets to move aside when it caught a touch meant for the app. */
         val CAUGHT_WAITS_MS = longArrayOf(100L, 250L, 600L)
-        /** The longest a screenshot waits for the Ultron orb to be off the screen. It takes a frame or two. */
+        /** The longest a screenshot waits for the Jarvis orb to be off the screen. It takes a frame or two. */
         const val UNSEEN_MS = 700L
         /** How long a click has to show any change on screen before it's tapped again like a finger. */
         const val CLICK_ANSWER_MS = 700L

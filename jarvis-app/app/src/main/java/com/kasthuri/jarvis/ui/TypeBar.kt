@@ -44,10 +44,10 @@ class TypeBar(private val context: Context, private val onSubmit: (String) -> Un
         if (root != null) return
         val input = EditText(context).apply {
             hint = "Type a command\u2026"
-            setHintTextColor(Color.parseColor("#6E7191"))
-            setTextColor(Color.parseColor("#F2F3FA"))
+            setHintTextColor(Color.parseColor("#5B7FA6"))
+            setTextColor(Color.parseColor("#EAF4FF"))
             textSize = 15f
-            background = shape("#0A0303", "#FF2A2A", 22)
+            background = shape("#04101F", "#2E9BFF", 22)
             setPadding(dp(16), dp(10), dp(16), dp(10))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             imeOptions = EditorInfo.IME_ACTION_SEND
@@ -67,8 +67,8 @@ class TypeBar(private val context: Context, private val onSubmit: (String) -> Un
             gravity = Gravity.CENTER
             textSize = 20f
             typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.parseColor("#0A0303"))
-            background = shape("#FF2A2A", null, 0, oval = true)
+            setTextColor(Color.parseColor("#04101F"))
+            background = shape("#2E9BFF", null, 0, oval = true)
             contentDescription = "Send command"
             setOnClickListener { submit() }
         }
@@ -76,14 +76,14 @@ class TypeBar(private val context: Context, private val onSubmit: (String) -> Un
             text = "\u00D7"
             gravity = Gravity.CENTER
             textSize = 20f
-            setTextColor(Color.parseColor("#A3A7C2"))
+            setTextColor(Color.parseColor("#A9C6E8"))
             contentDescription = "Close"
             setOnClickListener { hide() }
         }
         val bar = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = shape("#F214162B", "#4A1414", 0)
+            background = shape("#F20A2547", "#17457A", 0)
             setPadding(dp(8), dp(10), dp(12), dp(10))
             addView(close, LinearLayout.LayoutParams(dp(36), dp(44)))
             addView(input, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(10) })

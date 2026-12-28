@@ -2,7 +2,7 @@
 
 Jarvis is a voice controlled Android phone agent with an Ultron red orb style. Say what you want and it can read the screen, tap, type and scroll in other apps through Android Accessibility.
 
-This app is a modified version of SpaceJump build 139 by ManiraM-1. The original code is licensed under GNU AGPL version 3, and this modified version keeps that license. See `LICENSE`, `NOTICE.md` and `THIRD_PARTY.md`. The SpaceJump name, logo and little pilot artwork are not used here.
+This app is based on the jarvis2010 base, build 139. The base code is licensed under GNU AGPL version 3, and this modified version keeps that license. See `LICENSE`, `NOTICE.md` and `THIRD_PARTY.md`.
 
 ## Features kept
 

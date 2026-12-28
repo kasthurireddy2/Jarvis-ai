@@ -206,7 +206,7 @@ class StatusOverlay(
 
     private fun buildCard(): LinearLayout {
         cardTitle = text(17f, AMBER, bold = true)
-        cardWhere = text(13f, "#E9E2C2", bold = true)
+        cardWhere = text(13f, "#A9C6E8", bold = true)
         cardBody = text(15f, TEXT, bold = false).apply { maxLines = 4 }
         cardList = text(13f, SECONDARY, bold = false).apply {
             maxLines = 8
@@ -243,7 +243,7 @@ class StatusOverlay(
             addView(no, LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(6) })
             addView(yes, LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginStart = dp(6) })
         }
-        hint = text(11f, "#B3A97F", bold = false).apply { gravity = Gravity.CENTER }
+        hint = text(11f, "#7FA3C8", bold = false).apply { gravity = Gravity.CENTER }
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
@@ -437,7 +437,7 @@ class StatusOverlay(
         icon.visibility = View.VISIBLE
         icon.setImageResource(R.drawable.ic_switch)
         icon.clearColorFilter()
-        icon.background = shape("#33291A", null, 0, oval = true)
+        icon.background = shape("#082A4D", null, 0, oval = true)
         label.text = noticeTitle
         label.setTextColor(color(TEXT))
         detail.text = noticeDetail
@@ -459,11 +459,11 @@ class StatusOverlay(
         mute.visibility = View.GONE
         label.text = status.lines.goingAhead(status.detail, status.countdown ?: 3) + "…"
         label.setTextColor(color(AMBER))
-        detail.setTextColor(color("#D9CFA6"))
+        detail.setTextColor(color("#A9C6E8"))
         detail.text = status.detail
         detail.visibility = if (status.detail.isEmpty()) View.GONE else View.VISIBLE
         button.text = status.lines.cancelLabel
-        button.setTextColor(color("#1E1A10"))
+        button.setTextColor(color("#082A4D"))
         button.background = shape(AMBER, null, 18)
     }
 
@@ -479,12 +479,12 @@ class StatusOverlay(
         val body = a.body?.let { "\u201C$it\u201D" } ?: a.warning
         cardBody.text = body.orEmpty()
         cardBody.setTextColor(color(TEXT))
-        cardBody.background = shape("#2A2414", null, 14)
+        cardBody.background = shape("#082A4D", null, 14)
         cardBody.setPadding(dp(14), dp(12), dp(14), dp(12))
         cardBody.visibility = if (body == null) View.GONE else View.VISIBLE
         cardList.visibility = View.GONE
-        styleButton(no, a.lines.noLabel, fill = "#2E2715", ink = "#E9E2C2", stroke = AMBER_LINE)
-        styleButton(yes, a.yesLabel, fill = AMBER, ink = "#1E1A10", stroke = null)
+        styleButton(no, a.lines.noLabel, fill = "#082A4D", ink = "#A9C6E8", stroke = AMBER_LINE)
+        styleButton(yes, a.yesLabel, fill = AMBER, ink = "#082A4D", stroke = null)
         hint.text = when {
             muted -> a.lines.tapYesOrNo(a.yesLabel)
             else -> a.lines.sayYesOrNo(a.yesLabel)
@@ -602,20 +602,20 @@ class StatusOverlay(
     }
 
     private companion object {
-        const val BG = "#0A0303"
+        const val BG = "#04101F"
         const val NOTICE_MS = 6_000L
         const val SETTINGS_HOLD_MS = 20_000L
-        const val SURFACE = "#F214162B"
-        const val LINE = "#4A1414"
-        const val TEXT = "#F2F3FA"
-        const val SECONDARY = "#A3A7C2"
-        const val MUTED = "#8A8DAA"
-        const val LIME = "#FF2A2A"
-        const val ERROR = "#FF8A8A"
-        const val STOP_BG = "#2A1620"
-        const val AMBER = "#FFD54F"
-        const val AMBER_BG = "#F21E1A10"
-        const val AMBER_LINE = "#4A3D12"
+        const val SURFACE = "#F20A2547"
+        const val LINE = "#17457A"
+        const val TEXT = "#EAF4FF"
+        const val SECONDARY = "#A9C6E8"
+        const val MUTED = "#7FA3C8"
+        const val LIME = "#2E9BFF"
+        const val ERROR = "#7DD3FC"
+        const val STOP_BG = "#102A4A"
+        const val AMBER = "#38BDF8"
+        const val AMBER_BG = "#F2082A4D"
+        const val AMBER_LINE = "#155E9C"
         const val MUTED_FILL = "#33375E"
     }
 }

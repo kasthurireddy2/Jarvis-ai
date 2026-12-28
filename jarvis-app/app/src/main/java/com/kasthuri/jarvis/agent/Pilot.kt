@@ -67,6 +67,8 @@ class Pilot(
     private val playing: () -> Boolean = { false },
     /** What the apps on the phone are called. */
     private val appNames: () -> List<String> = { emptyList() },
+    /** The user said stop: quit the whole session at once, not just the task. */
+    private val onQuit: () -> Unit = {},
 ) {
     companion object {
         /** Rounds for one task (or one step of a longer goal) with no finish: then it stops and says what got done. */
@@ -1307,10 +1309,23 @@ class Pilot(
         return true
     }
 
-    fun stop() = halt(linesNow()) { stopped }
+    /** Stop means quit: cancel everything and end the session immediately. */
+    fun stop() {
+        shutdown()
+        onQuit()
+    }
 
     fun shutdown() {
-        early?.job?.cancel()
+        mission?.cancelled = true
+        asking?.complete(false)
+        asking = null
+        asked = null
+        countingDown = false
+        running = null
+        live = null
+        linger?.cancel()
+        linger = null
+        dropEarly(early, "stopped")
         early = null
         job?.cancel()
         job = null
@@ -1452,7 +1467,8 @@ class Pilot(
         val l = linesNow(heard)
         when (command) {
             QuickCommand.STOP -> {
-                halt(l) { stopped }
+                log("Command: $heard")
+                stop()
                 return
             }
             QuickCommand.QUIET -> {

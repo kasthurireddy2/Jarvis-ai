@@ -1,18 +1,18 @@
 <resources>
-    <color name="bg">#0A0303</color>
-    <color name="surface">#1A0808</color>
-    <color name="surface_line">#4A1414</color>
-    <color name="text_primary">#F2F3FA</color>
-    <color name="text_secondary">#A3A7C2</color>
-    <color name="text_muted">#8A8DAA</color>
-    <color name="text_faint">#6E7191</color>
-    <color name="lime">#FF2A2A</color>
-    <color name="lime_dim">#3A0505</color>
-    <color name="stop_bg">#2A1620</color>
-    <color name="stop_text">#FF8A8A</color>
-    <color name="amber">#FFD54F</color>
-    <color name="amber_bg">#1E1A10</color>
-    <color name="amber_line">#4A3D12</color>
-    <color name="error">#FF8A8A</color>
-    <color name="ic_launcher_background">#0A0303</color>
+    <color name="bg">#04101F</color>
+    <color name="surface">#0A2547</color>
+    <color name="surface_line">#17457A</color>
+    <color name="text_primary">#EAF4FF</color>
+    <color name="text_secondary">#A9C6E8</color>
+    <color name="text_muted">#7FA3C8</color>
+    <color name="text_faint">#5B7FA6</color>
+    <color name="lime">#2E9BFF</color>
+    <color name="lime_dim">#0B2F57</color>
+    <color name="stop_bg">#102A4A</color>
+    <color name="stop_text">#7DD3FC</color>
+    <color name="amber">#38BDF8</color>
+    <color name="amber_bg">#082A4D</color>
+    <color name="amber_line">#155E9C</color>
+    <color name="error">#7DD3FC</color>
+    <color name="ic_launcher_background">#04101F</color>
 </resources>

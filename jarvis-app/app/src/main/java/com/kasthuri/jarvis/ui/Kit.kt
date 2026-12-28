@@ -177,7 +177,7 @@ class Kit(val context: Context, width: Int = usableWidth(context)) {
 
     /** The round mark before a setup row: done, or still to do. */
     fun setupMark(done: Boolean): View = FrameLayout(context).apply {
-        background = if (done) shape("#1F3A12", 30) else shape(AMBER_CARD, 30, AMBER, 4)
+        background = if (done) shape("#0B2F57", 30) else shape(AMBER_CARD, 30, AMBER, 4)
         if (done) addView(Mark(context, Mark.Kind.TICK, LIME, unit * 0.68f), FrameLayout.LayoutParams(px(40), px(32), Gravity.CENTER))
         layoutParams = box(60, 60).apply { marginEnd = px(35) }
     }
@@ -266,7 +266,7 @@ class Kit(val context: Context, width: Int = usableWidth(context)) {
     }
 
     /** A panel with a paragraph. */
-    fun paragraph(value: String): View = text(value, 30, "#C9CBE0", pitch = 43).apply {
+    fun paragraph(value: String): View = text(value, 30, "#C7DDF5", pitch = 43).apply {
         background = shape(PANEL, 36)
         setPadding(px(40), px(36), px(40), px(24))
     }
@@ -378,8 +378,8 @@ class Kit(val context: Context, width: Int = usableWidth(context)) {
             addView(where, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = px(17) })
         }
         val no = button("No", AMBER_DIM, TEXT, 100, onNo)
-        val yes = button("Fill in", AMBER, "#1E1A0A", 100, onYes)
-        private val hint = text("", 27, "#AAA48C").apply { gravity = Gravity.CENTER }
+        val yes = button("Fill in", AMBER, "#061A33", 100, onYes)
+        private val hint = text("", 27, "#7FA3C8").apply { gravity = Gravity.CENTER }
         val background: Drawable = shape(AMBER_CARD, 44, AMBER_LINE, 3)
         val view: View = column().apply {
             setPadding(px(44), px(40), px(44), px(47))
@@ -461,7 +461,7 @@ class Kit(val context: Context, width: Int = usableWidth(context)) {
         SAFE(LIME, GREEN, GREEN_LINE),
         OUT(AMBER, AMBER_CARD, AMBER_LINE),
         CARE(ERROR, STOP, STOP_LINE),
-        PLAIN("#C9CBE0", PANEL, LINE),
+        PLAIN("#C7DDF5", PANEL, LINE),
     }
 
     /** A card in something to read: a mark and a heading in its colour, and its points set in under the heading. */
@@ -543,28 +543,28 @@ class Kit(val context: Context, width: Int = usableWidth(context)) {
         const val DESIGN_WIDTH = 1056f
         const val SCRIM = 0.647f
 
-        const val SCREEN = "#0A0303"
-        const val PANEL = "#1A0808"
-        const val LINE = "#4A1414"
+        const val SCREEN = "#04101F"
+        const val PANEL = "#0A2547"
+        const val LINE = "#17457A"
         const val DIALOG = "#1E203E"
-        const val TEXT = "#F2F3FA"
-        const val SECONDARY = "#A3A7C2"
-        const val MUTED = "#8A8DAA"
-        const val FAINT = "#6E7191"
-        const val INK = "#141E0A"
-        const val LIME = "#FF2A2A"
-        const val LIME_DIM = "#3A0505"
-        const val GREEN = "#12281A"
-        const val GREEN_LINE = "#2E7846"
-        const val GREEN_RULE = "#2E5A3C"
-        const val GREEN_INK = "#C8E2CE"
-        const val ERROR = "#FF8A8A"
-        const val STOP = "#2A1620"
-        const val STOP_LINE = "#5A2A38"
-        const val AMBER = "#FFD54F"
-        const val AMBER_CARD = "#1E1A10"
-        const val AMBER_DIM = "#2E2710"
-        const val AMBER_LINE = "#4A3D12"
+        const val TEXT = "#EAF4FF"
+        const val SECONDARY = "#A9C6E8"
+        const val MUTED = "#7FA3C8"
+        const val FAINT = "#5B7FA6"
+        const val INK = "#0B2F57"
+        const val LIME = "#2E9BFF"
+        const val LIME_DIM = "#0B2F57"
+        const val GREEN = "#0B2F57"
+        const val GREEN_LINE = "#155E9C"
+        const val GREEN_RULE = "#155E9C"
+        const val GREEN_INK = "#A9C6E8"
+        const val ERROR = "#7DD3FC"
+        const val STOP = "#102A4A"
+        const val STOP_LINE = "#123A66"
+        const val AMBER = "#38BDF8"
+        const val AMBER_CARD = "#082A4D"
+        const val AMBER_DIM = "#082A4D"
+        const val AMBER_LINE = "#155E9C"
 
         /** The phone's width, or the width of a large phone on a tablet or a phone on its side. */
         fun usableWidth(context: Context): Int {

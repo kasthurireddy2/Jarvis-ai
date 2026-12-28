@@ -117,7 +117,7 @@ class JarvisService : AccessibilityService() {
     private var speaker: Speaker? = null
     private var knownApps: List<AppMatch.App> = emptyList()
     private var overlay: StatusOverlay? = null
-    /** The Ultron orb on the screen, or null when it's turned off in Settings. */
+    /** The Jarvis orb on the screen, or null when it's turned off in Settings. */
     private var toy: com.kasthuri.jarvis.orb.OrbWindow? = null
     private var typeBar: TypeBar? = null
     private var activity: SessionActivity? = null
@@ -643,12 +643,12 @@ class JarvisService : AccessibilityService() {
     private fun showOrb() {
         try {
             toy = com.kasthuri.jarvis.orb.OrbWindow(this) { why ->
-                SessionBus.add("Ultron orb: this phone couldn't draw it ($why)")
+                SessionBus.add("Jarvis orb: this phone couldn't draw it ($why)")
                 hideOrb()
             }.also { it.show() }
         } catch (e: RuntimeException) {
             // The orb is only for fun: the session goes on without it.
-            SessionBus.add("Ultron orb: couldn't show it (${e.message})")
+            SessionBus.add("Jarvis orb: couldn't show it (${e.message})")
             hideOrb()
         }
     }
@@ -750,10 +750,7 @@ class JarvisService : AccessibilityService() {
         val barStyle = com.kasthuri.jarvis.ui.BarStyle.of(settings.barStyle)
         val statusOverlay = StatusOverlay(
             this,
-            onStop = {
-                speech?.dropWaiting()
-                pilot?.stop()
-            },
+            onStop = { stopSession() },
             onCancel = { pilot?.cancelCountdown() },
             onApprove = { pilot?.approve() },
             onResume = { pilot?.resume() },
@@ -809,6 +806,7 @@ class JarvisService : AccessibilityService() {
             userName = { profiles.profile.callName },
             playing = { getSystemService(AudioManager::class.java)?.isMusicActive == true },
             appNames = { knownApps.map { it.label } },
+            onQuit = { stopSession() },
             scope = sessionScope,
             onStatus = { status ->
                 SessionBus.status.value = status
@@ -1216,6 +1214,11 @@ class JarvisService : AccessibilityService() {
         typeBar?.hide()
         typeBar = null
         activity = null
+        hideOrb()
+        overlay?.hide()
+        overlay = null
+        scope?.cancel()
+        scope = null
         speech?.stop()
         speech = null
         nameEar.close()
@@ -1225,11 +1228,6 @@ class JarvisService : AccessibilityService() {
         pilot = null
         phone?.invalidate()
         phone = null
-        scope?.cancel()
-        scope = null
-        hideOrb()
-        overlay?.hide()
-        overlay = null
         stopForeground(STOP_FOREGROUND_REMOVE)
         SessionBus.running.value = false
         SessionBus.status.value = AgentStatus.idle

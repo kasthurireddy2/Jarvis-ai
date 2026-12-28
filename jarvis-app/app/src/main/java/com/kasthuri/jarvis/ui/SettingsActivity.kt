@@ -302,7 +302,7 @@ class SettingsActivity : AppCompatActivity() {
             if (value == on) return
             settings.toy = value
             if (!SessionBus.running.value) return
-            if (value) toast("The Ultron orb shows the next time Jarvis starts") else JarvisService.instance?.hideOrb()
+            if (value) toast("The Jarvis orb shows the next time Jarvis starts") else JarvisService.instance?.hideOrb()
         }
         dialog = kit.show(SettingsPage.aboutToy(kit, on, onOff = { choose(false) }, onOn = { choose(true) }))
         dialog?.setOnDismissListener { render() }
