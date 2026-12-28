@@ -20,8 +20,8 @@ android {
         applicationId = "com.kasthuri.jarvis"
         minSdk = 30
         targetSdk = 35
-        versionCode = 303
-        versionName = "3.0.3"
+        versionCode = 304
+        versionName = "3.0.4"
         manifestPlaceholders["appLabel"] = "@string/app_name"
         // Tools for testing (screen dump, speech test) show only in test and debug builds.
         buildConfigField("boolean", "DEV_TOOLS", (testBuild != null).toString())

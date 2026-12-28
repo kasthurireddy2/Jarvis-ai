@@ -48,7 +48,7 @@ class WakePage(private val kit: Kit, private val does: Does) {
         }
         field = typing
         into.addView(typing, kit.wide())
-        into.addView(kit.note("Two or three syllables work best.", 20))
+        into.addView(kit.note("Your own wake phrase, person to person. Two or three syllables work best, in any language.", 20))
         into.addView(kit.label("TEACH IT", 42))
         val teach = kit.TeachCard("Your phone keeps the sound pattern, not the recording.")
         card = teach
@@ -89,7 +89,7 @@ class WakePage(private val kit: Kit, private val does: Does) {
         )
         into.addView(kit.label("IF IT WAKES BY MISTAKE, OR MISSES YOU", 50))
         into.addView(kit.choices(Sureness.entries.map { it to it.label }, sureness, does::pick), kit.wide())
-        into.addView(kit.note("It learns your voice, so it may miss other people. It rests during calls and when another app is using the microphone.", 32))
+        into.addView(kit.note("Customized to your voice from your samples, so it may miss other people. It rests during calls and when another app is using the microphone.", 32))
     }
 
     companion object {

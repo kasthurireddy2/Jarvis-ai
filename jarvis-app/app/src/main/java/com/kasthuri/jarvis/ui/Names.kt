@@ -71,6 +71,9 @@ object Names {
         "hi-IN" to "Hindi",
         "ta-IN" to "Tamil",
         "kn-IN" to "Kannada",
+        "ml-IN" to "Malayalam",
+        "mr-IN" to "Marathi",
+        "bn-IN" to "Bengali",
         "" to "Phone default",
     )
 

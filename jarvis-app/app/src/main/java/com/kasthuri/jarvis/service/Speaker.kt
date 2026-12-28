@@ -88,8 +88,10 @@ class Speaker(
             return
         }
         current = clean
-        // Telugu script is read with the Telugu voice when the phone has one.
-        val locale = telugu?.takeIf { Telugu.has(clean) } ?: english
+        // Native script is read with that language voice when the phone has one.
+        val tag = SpeechLanguage.scriptOf(clean, language)
+        val native = tag?.let { Locale.forLanguageTag(it) }?.takeIf { tts.isLanguageAvailable(it) >= TextToSpeech.LANG_AVAILABLE }
+        val locale = native ?: telugu?.takeIf { Telugu.has(clean) } ?: english
         if (locale != spokenIn) {
             tts.language = locale
             spokenIn = locale
